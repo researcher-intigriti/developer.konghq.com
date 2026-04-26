@@ -162,6 +162,7 @@ export default {
 
     const hitsPerPage = 20;
     const indexName = import.meta.env.VITE_ALGOLIA_INDEX_NAME;
+    let searchTrackTimer = null;
 
     const state = ref({
       collections: [],
@@ -246,6 +247,21 @@ export default {
           } else {
             state.value = params.state;
           }
+
+          if (params.state.query && params.state.collections?.length > 0 && typeof pendo !== 'undefined') {
+            clearTimeout(searchTrackTimer);
+            searchTrackTimer = setTimeout(() => {
+              const totalResults = params.state.collections.reduce((sum, c) => sum + (c.items?.length || 0), 0);
+              pendo.track('search_query_executed', {
+                query: params.state.query,
+                activeTab: params.state.collections.map(c => c.source?.sourceId).join(','),
+                resultsCount: totalResults,
+                appliedTags: (params.state.context?.tagsPlugin?.tags || []).map(t => t.label).join(','),
+                appliedTagsFacets: (params.state.context?.tagsPlugin?.tags || []).map(t => t.facet).join(','),
+                indexName: indexName,
+              });
+            }, 500);
+          }
         },
         getSources({ query, state }) {
           function formatGroupedFilters(grouped) {
@@ -293,7 +309,16 @@ export default {
                 ],
               });
             },
-            onSelect({ setQuery }) {
+            onSelect({ item, setQuery }) {
+              if (typeof pendo !== 'undefined') {
+                pendo.track('search_result_selected', {
+                  query: query,
+                  selectedItemUrl: item?.url || '',
+                  selectedItemTitle: item?.title || '',
+                  sourceId: sourceId,
+                  activeTab: state.value.context?.tagsPlugin?.tags?.map(t => t.label).join(',') || '',
+                });
+              }
               setQuery('');
               inputElement.value = '';
               showModal.value = false;
