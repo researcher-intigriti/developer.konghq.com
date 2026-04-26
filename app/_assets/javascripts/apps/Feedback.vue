@@ -85,6 +85,16 @@
       feedbackId.value ||= data.feedbackId
       isRateLimited.value = false
       rateLimitMessage.value = ''
+
+      if (typeof pendo !== 'undefined') {
+        pendo.track('doc_feedback_vote_submitted', {
+          pageUrl: window.location.href,
+          vote: val,
+          feedbackId: feedbackId.value,
+          contentType: document.querySelector('meta[name="algolia:content_type"]')?.content || '',
+          product: document.querySelector('meta[name="algolia:products"]')?.content || '',
+        });
+      }
     } catch (err) {
       console.error('Feedback error:', err)
     } finally {
@@ -106,7 +116,18 @@
         message: message.value
       })
     })
-      .then((res) => res.json())
+      .then((res) => {
+        if (typeof pendo !== 'undefined') {
+          pendo.track('doc_feedback_message_submitted', {
+            pageUrl: window.location.href,
+            feedbackId: feedbackId.value,
+            messageLength: message.value.length,
+            contentType: document.querySelector('meta[name="algolia:content_type"]')?.content || '',
+            product: document.querySelector('meta[name="algolia:products"]')?.content || '',
+          });
+        }
+        return res.json();
+      })
       .catch((err) => console.error('Feedback error:', err))
       .finally(() => { isSubmitting.value = false; });
     resetForm();

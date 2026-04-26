@@ -83,7 +83,7 @@
                             <svg class="filter-results-field__image" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M10 18V16H14V18H10ZM6 13V11H18V13H6ZM3 8V6H21V8H3Z" fill="rgb(var(--color-text-terciary))"/>
                             </svg>
-                            <input type="search" class="filter-results-field__input" placeholder="Filter results" :value="currentRefinement" @input="refine($event.currentTarget.value)">
+                            <input type="search" class="filter-results-field__input" placeholder="Filter results" :value="currentRefinement" @input="handleSearchInput(refine, $event.currentTarget.value)">
                         </div>
                     </template>
                 </ais-search-box>
@@ -177,7 +177,8 @@ export default {
       routing: routingConfig(indexName),
       filters,
       selectedContentType: null,
-      areFiltersOpen: false
+      areFiltersOpen: false,
+      searchTrackTimer: null,
     };
   },
   setup() {
@@ -216,6 +217,17 @@ export default {
     },
     handleContentTypeSelection(value) {
         this.selectedContentType = value;
+
+        if (typeof pendo !== 'undefined') {
+          pendo.track('search_page_query_executed', {
+            query: '',
+            selectedContentType: value,
+            productsFilter: '',
+            toolsFilter: '',
+            tagsFilter: '',
+            worksOnFilter: '',
+          });
+        }
     },
     setInitialFilters() {
         const urlParams = new URLSearchParams(window.location.search)
@@ -228,6 +240,18 @@ export default {
     toggleFilters() {
         this.areFiltersOpen = !this.areFiltersOpen;
         document.body.classList.toggle('modal-overflow')
+    },
+    handleSearchInput(refine, value) {
+        refine(value);
+        clearTimeout(this.searchTrackTimer);
+        this.searchTrackTimer = setTimeout(() => {
+          if (typeof pendo !== 'undefined' && value) {
+            pendo.track('search_page_query_executed', {
+              query: value,
+              selectedContentType: this.selectedContentType || '',
+            });
+          }
+        }, 500);
     },
   }
 };

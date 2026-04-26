@@ -17,6 +17,15 @@ class HowTo {
 
   onChange(event) {
     this.toggleTopology(event.detail.selectedValue);
+
+    if (typeof pendo !== 'undefined') {
+      pendo.track('deployment_topology_switched', {
+        selectedTopology: event.detail.selectedValue,
+        pageUrl: window.location.href,
+        guideTitle: document.title,
+        product: document.querySelector('meta[name="algolia:products"]')?.content || '',
+      });
+    }
   }
 
   toggleTopology(topology) {

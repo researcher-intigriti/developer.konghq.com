@@ -98,7 +98,7 @@
             target="_blank"
             rel="noopener"
             class="flex items-center gap-3 w-full px-3 py-2.5 text-left no-underline hover:no-underline text-primary no-icon rounded-md hover:bg-hover-component/100 transition-colors"
-            @click="closeMenu"
+            @click="trackOpenInChatGPT(); closeMenu()"
           >
             <span class="flex items-center justify-center w-7 h-7 rounded-md border border-primary/10 bg-primary/5 shrink-0 text-primary">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -124,7 +124,7 @@
             target="_blank"
             rel="noopener"
             class="flex items-center gap-3 w-full px-3 py-2.5 text-left no-underline hover:no-underline text-primary no-icon rounded-md hover:bg-hover-component/100 transition-colors"
-            @click="closeMenu"
+            @click="trackOpenInClaude(); closeMenu()"
           >
             <span class="flex items-center justify-center w-7 h-7 rounded-md border border-primary/10 bg-primary/5 shrink-0 text-primary">
               <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -200,6 +200,26 @@ function handleEscape(e) {
   }
 }
 
+function trackOpenInChatGPT() {
+  if (typeof pendo !== 'undefined') {
+    pendo.track('open_page_in_chatgpt', {
+      pageUrl: window.location.href,
+      mdUrl: props.mdUrl,
+      product: document.querySelector('meta[name="algolia:products"]')?.content || '',
+    });
+  }
+}
+
+function trackOpenInClaude() {
+  if (typeof pendo !== 'undefined') {
+    pendo.track('open_page_in_claude', {
+      pageUrl: window.location.href,
+      mdUrl: props.mdUrl,
+      product: document.querySelector('meta[name="algolia:products"]')?.content || '',
+    });
+  }
+}
+
 async function copyForLLM() {
   copyState.value = 'copying';
 
@@ -211,6 +231,16 @@ async function copyForLLM() {
     await navigator.clipboard.writeText(text);
 
     copyState.value = 'success';
+
+    if (typeof pendo !== 'undefined') {
+      pendo.track('copy_page_for_llm', {
+        pageUrl: window.location.href,
+        mdUrl: props.mdUrl,
+        contentLength: text.length,
+        product: document.querySelector('meta[name="algolia:products"]')?.content || '',
+      });
+    }
+
     setTimeout(() => {
       copyState.value = 'idle';
     }, 1500);
