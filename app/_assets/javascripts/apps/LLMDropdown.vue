@@ -211,6 +211,17 @@ async function copyForLLM() {
     await navigator.clipboard.writeText(text);
 
     copyState.value = 'success';
+
+    if (typeof pendo !== 'undefined') {
+      pendo.track('llm_page_copied', {
+        mdUrl: props.mdUrl,
+        pageUrl: window.location.href,
+        pageTitle: document.title,
+        contentLength: text.length,
+        copyResult: 'success'
+      });
+    }
+
     setTimeout(() => {
       copyState.value = 'idle';
     }, 1500);
