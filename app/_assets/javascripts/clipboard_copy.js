@@ -13,4 +13,18 @@ document.addEventListener("clipboard-copy", function (event) {
     button.classList.remove("success");
     tooltip.classList.add("invisible", "opacity-0");
   }, 1800);
+
+  if (typeof pendo !== 'undefined') {
+    const codeBlock = button.closest('pre') || button.closest('.code-block');
+    const codeEl = codeBlock?.querySelector('code');
+    const langClass = codeEl?.className?.match(/language-(\w+)/);
+
+    pendo.track('code_snippet_copied', {
+      pageUrl: window.location.href,
+      pageTitle: document.title,
+      contentType: document.querySelector('meta[name="algolia:content_type"]')?.getAttribute('content') || '',
+      codeLanguage: langClass ? langClass[1] : '',
+      product: document.querySelector('meta[name="algolia:products"]')?.getAttribute('content') || ''
+    });
+  }
 });

@@ -145,6 +145,18 @@ const itemSelected = (id) => {
 }
 
 const onVersionSelect = (version) => {
+  const currentVersion = versions.find(v => v.selected)?.label || '';
+
+  if (typeof pendo !== 'undefined') {
+    pendo.track('api_spec_version_switched', {
+      selectedVersion: version.label,
+      previousVersion: currentVersion,
+      productId: productId.value,
+      productVersionId: productVersionId.value,
+      pageUrl: window.location.href
+    });
+  }
+
   let path = version.value;
   if (window.location.hash !== '') {
     path += window.location.hash;

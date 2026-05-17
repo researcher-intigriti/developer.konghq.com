@@ -98,7 +98,7 @@
             target="_blank"
             rel="noopener"
             class="flex items-center gap-3 w-full px-3 py-2.5 text-left no-underline hover:no-underline text-primary no-icon rounded-md hover:bg-hover-component/100 transition-colors"
-            @click="closeMenu"
+            @click="() => { if (typeof pendo !== 'undefined') { pendo.track('page_opened_in_chatgpt', { pageUrl: window.location.href, pageTitle: document.title, mdUrl: props.mdUrl, contentType: document.querySelector('meta[name=&quot;algolia:content_type&quot;]')?.getAttribute('content') || '', product: document.querySelector('meta[name=&quot;algolia:products&quot;]')?.getAttribute('content') || '' }); } closeMenu(); }"
           >
             <span class="flex items-center justify-center w-7 h-7 rounded-md border border-primary/10 bg-primary/5 shrink-0 text-primary">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -124,7 +124,7 @@
             target="_blank"
             rel="noopener"
             class="flex items-center gap-3 w-full px-3 py-2.5 text-left no-underline hover:no-underline text-primary no-icon rounded-md hover:bg-hover-component/100 transition-colors"
-            @click="closeMenu"
+            @click="() => { if (typeof pendo !== 'undefined') { pendo.track('page_opened_in_claude', { pageUrl: window.location.href, pageTitle: document.title, mdUrl: props.mdUrl, contentType: document.querySelector('meta[name=&quot;algolia:content_type&quot;]')?.getAttribute('content') || '', product: document.querySelector('meta[name=&quot;algolia:products&quot;]')?.getAttribute('content') || '' }); } closeMenu(); }"
           >
             <span class="flex items-center justify-center w-7 h-7 rounded-md border border-primary/10 bg-primary/5 shrink-0 text-primary">
               <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -211,12 +211,36 @@ async function copyForLLM() {
     await navigator.clipboard.writeText(text);
 
     copyState.value = 'success';
+
+    if (typeof pendo !== 'undefined') {
+      pendo.track('page_copied_for_llm', {
+        pageUrl: window.location.href,
+        pageTitle: document.title,
+        mdUrl: props.mdUrl,
+        contentType: document.querySelector('meta[name="algolia:content_type"]')?.getAttribute('content') || '',
+        product: document.querySelector('meta[name="algolia:products"]')?.getAttribute('content') || '',
+        copyResult: 'success'
+      });
+    }
+
     setTimeout(() => {
       copyState.value = 'idle';
     }, 1500);
   } catch (err) {
     console.error('Copy failed:', err);
     copyState.value = 'error';
+
+    if (typeof pendo !== 'undefined') {
+      pendo.track('page_copied_for_llm', {
+        pageUrl: window.location.href,
+        pageTitle: document.title,
+        mdUrl: props.mdUrl,
+        contentType: document.querySelector('meta[name="algolia:content_type"]')?.getAttribute('content') || '',
+        product: document.querySelector('meta[name="algolia:products"]')?.getAttribute('content') || '',
+        copyResult: 'error'
+      });
+    }
+
     setTimeout(() => {
       copyState.value = 'idle';
     }, 2000);

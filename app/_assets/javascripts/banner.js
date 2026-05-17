@@ -20,6 +20,14 @@ class Banner {
   }
 
   onClose() {
+    if (typeof pendo !== 'undefined') {
+      pendo.track('banner_dismissed', {
+        bannerId: this.bannerDataId,
+        bannerContent: this.banner.textContent?.trim().substring(0, 100) || '',
+        pageUrl: window.location.href
+      });
+    }
+
     localStorage.setItem(this.bannerDataId, "closed");
     this.banner.classList.remove("opacity-100");
     this.banner.classList.add("opacity-0");

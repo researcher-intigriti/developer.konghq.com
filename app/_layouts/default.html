@@ -158,6 +158,19 @@
     window.she.config = {
       languages: {{site.codeblocks.languages | jsonify}}
     };
+
+    document.addEventListener('click', function(e) {
+      if (e.target.closest('.ask-ai-button')) {
+        if (typeof pendo !== 'undefined') {
+          pendo.track('kapa_ai_conversation_started', {
+            pageUrl: window.location.href,
+            pageTitle: document.title,
+            contentType: document.querySelector('meta[name="algolia:content_type"]')?.getAttribute('content') || '',
+            product: document.querySelector('meta[name="algolia:products"]')?.getAttribute('content') || ''
+          });
+        }
+      }
+    });
   </script>
 </body>
 </html>

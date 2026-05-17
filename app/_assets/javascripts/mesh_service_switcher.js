@@ -8,9 +8,17 @@ class MeshServiceSwitcher {
 
     // when any checkbox is clicked, sync the storage
     [...$toggles].forEach(($item) =>
-      $item.addEventListener("change", (e) =>
-        this.set(this.constructor.KEY, e.target.checked)
-      )
+      $item.addEventListener("change", (e) => {
+        this.set(this.constructor.KEY, e.target.checked);
+
+        if (typeof pendo !== 'undefined') {
+          pendo.track('mesh_service_mode_switched', {
+            selectedMode: e.target.checked ? 'MeshService' : 'legacy',
+            pageUrl: window.location.href,
+            pageTitle: document.title
+          });
+        }
+      })
     );
 
     // listen for all storage events/syncs, i.e. changes
