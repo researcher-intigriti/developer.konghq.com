@@ -291,9 +291,42 @@ export default {
                     },
                   },
                 ],
+              }).then((results) => {
+                if (typeof pendo !== 'undefined') {
+                  pendo.track('search_query_executed', {
+                    query: query,
+                    resultsCount: results.length,
+                    activeTab: sourceId,
+                    appliedTags: JSON.stringify(
+                      (state.context.tagsPlugin?.tags || []).map(t => t.label)
+                    ),
+                    indexName: indexName,
+                    hitsPerPage: hitsPerPage,
+                    searchSource: sourceId,
+                  });
+                }
+                return results;
               });
             },
-            onSelect({ setQuery }) {
+            onSelect({ item, setQuery }) {
+              if (typeof pendo !== 'undefined') {
+                const collections = state.collections || [];
+                let resultPosition = -1;
+                for (const collection of collections) {
+                  const idx = collection.items.indexOf(item);
+                  if (idx !== -1) { resultPosition = idx; break; }
+                }
+                pendo.track('search_result_selected', {
+                  query: state.query,
+                  selectedResultUrl: item?.url || '',
+                  selectedResultTitle: item?.title || '',
+                  resultPosition: resultPosition,
+                  activeTab: sourceId,
+                  appliedTags: JSON.stringify(
+                    (state.context.tagsPlugin?.tags || []).map(t => t.label)
+                  ),
+                });
+              }
               setQuery('');
               inputElement.value = '';
               showModal.value = false;

@@ -129,6 +129,15 @@ async function fetchSpec() {
     loading.value = false;
   });
   specText.value = response.data.content
+
+  if (typeof pendo !== 'undefined') {
+    pendo.track('api_spec_loaded', {
+      productId: productId.value,
+      productVersionId: productVersionId.value,
+      specName: parsedDocument?.value?.name || '',
+      pageUrl: window.location.href,
+    });
+  }
 }
 
 const onDocumentScroll = (path) => {
@@ -145,6 +154,16 @@ const itemSelected = (id) => {
 }
 
 const onVersionSelect = (version) => {
+  if (typeof pendo !== 'undefined') {
+    pendo.track('api_spec_version_changed', {
+      productId: productId.value,
+      selectedVersionId: version.id || '',
+      selectedVersionLabel: version.label || '',
+      previousVersionId: productVersionId.value,
+      pageUrl: window.location.href,
+    });
+  }
+
   let path = version.value;
   if (window.location.hash !== '') {
     path += window.location.hash;
