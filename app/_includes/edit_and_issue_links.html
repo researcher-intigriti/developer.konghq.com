@@ -1,12 +1,12 @@
 {% if include.edit_link %}
-<a class="text-brand flex gap-1 px-1 py-0.5 items-center text-xs no-icon" href="{{ include.edit_link }}">
+<a class="text-brand flex gap-1 px-1 py-0.5 items-center text-xs no-icon" href="{{ include.edit_link }}" onclick="if(typeof pendo!=='undefined'){pendo.track('documentation_edit_initiated',{sourcePageUrl:window.location.href,sourcePageTitle:document.title,editTarget:'{{ include.edit_link }}',contentType:'{{ page.content_type }}'});}">
     <div class="flex w-4 h-4 text-brand">{% include_svg '/assets/icons/social/github.svg' %}</div>
     <span class="hidden md:flex">Edit this Page</span>
     <span class="flex md:hidden">Edit</span>
 </a>
 {% endif %}
 
-<a class="text-brand flex gap-1 px-1 py-0.5 items-center text-xs no-icon" href="{{ site.repos.developer }}/issues/">
+<a class="text-brand flex gap-1 px-1 py-0.5 items-center text-xs no-icon" href="{{ site.repos.developer }}/issues/" onclick="if(typeof pendo!=='undefined'){pendo.track('github_issue_reported',{sourcePageUrl:window.location.href,sourcePageTitle:document.title,contentType:'{{ page.content_type }}',repositoryTarget:'{{ site.repos.developer }}/issues/'});}">
     <div class="flex w-4 h-4 text-brand">{% include_svg '/assets/icons/warning.svg' %}</div>
     <span class="hidden md:flex">Report an Issue</span>
     <span class="flex md:hidden">Report</span>

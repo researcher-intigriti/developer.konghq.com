@@ -2,10 +2,29 @@
     <div class="grid md:grid-cols-3 py-12 gap-12 lg:gap-20 border-t border-primary/5">
         <div class="flex flex-col gap-5">
             <div class="flex flex-col gap-4" id="feedback"></div>
+            <script>
+              // Pendo Track Event: documentation_feedback_submitted
+              document.addEventListener('DOMContentLoaded', function() {
+                var feedbackEl = document.getElementById('feedback');
+                if (feedbackEl) {
+                  feedbackEl.addEventListener('click', function(e) {
+                    var btn = e.target.closest('button, [role="button"]');
+                    if (btn && typeof pendo !== 'undefined') {
+                      pendo.track("documentation_feedback_submitted", {
+                        feedbackType: btn.dataset.feedbackType || btn.textContent.trim().substring(0, 50),
+                        pageUrl: window.location.href,
+                        pageTitle: document.title,
+                        contentType: '{{ page.content_type }}'
+                      });
+                    }
+                  });
+                }
+              });
+            </script>
             <div class="flex gap-1 flex-col lg:flex-row">
                 <span>Something wrong?</span>
                 <div class="flex gap-2">
-                    <a class="text-brand no-icon" href="{{ site.repos.developer }}/issues/">Report an Issue</a>
+                    <a class="text-brand no-icon" href="{{ site.repos.developer }}/issues/" onclick="if(typeof pendo!=='undefined'){pendo.track('github_issue_reported',{sourcePageUrl:window.location.href,sourcePageTitle:document.title,contentType:'{{ page.content_type }}',repositoryTarget:'{{ site.repos.developer }}/issues/'});}">Report an Issue</a>
                     {% if include.edit_link %}
                         <span class="text-secondary">|</span>
                         <a class="text-brand no-icon" href="{{ include.edit_link }}">Edit this Page</a>
@@ -30,7 +49,7 @@
         <div class="flex flex-col gap-4">
             <h3>Still need help?</h3>
             <div class="flex flex-col gap-2">
-                <a class="text-brand flex gap-2 no-icon" href="https://konghq.com/community/slack-invite">
+                <a class="text-brand flex gap-2 no-icon" href="https://konghq.com/community/slack-invite" onclick="if(typeof pendo!=='undefined'){pendo.track('community_slack_join_initiated',{sourcePageUrl:window.location.href,sourcePageTitle:document.title,linkLocation:'get_help_section'});}">
                     <div class="flex w-5 h-5 text-brand">{% include_svg '/assets/icons/slack.svg' %}</div>
                     Ask in our Slack Community
                 </a>
