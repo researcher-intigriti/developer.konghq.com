@@ -216,6 +216,13 @@ export default {
     },
     handleContentTypeSelection(value) {
         this.selectedContentType = value;
+
+        if (typeof pendo !== 'undefined') {
+          pendo.track('advanced_search_executed', {
+            selectedContentType: value,
+            pageUrl: window.location.href,
+          });
+        }
     },
     setInitialFilters() {
         const urlParams = new URLSearchParams(window.location.search)

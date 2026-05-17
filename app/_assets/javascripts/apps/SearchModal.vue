@@ -276,6 +276,17 @@ export default {
             return query;
           }
 
+          if (query && typeof pendo !== 'undefined') {
+            const appliedTags = state.context.tagsPlugin?.tags?.map(t => t.label) || [];
+            pendo.track('search_executed', {
+              query: query.substring(0, 100),
+              activeTab: 'all',
+              appliedTags: appliedTags.join(','),
+              searchSource: 'search_modal',
+              indexName: indexName,
+            });
+          }
+
           return Object.entries(sources.value).map(([sourceId, { filters }]) => ({
             sourceId,
             getItems() {
@@ -293,7 +304,16 @@ export default {
                 ],
               });
             },
-            onSelect({ setQuery }) {
+            onSelect({ item, setQuery }) {
+              if (typeof pendo !== 'undefined') {
+                pendo.track('search_result_selected', {
+                  query: query.substring(0, 100),
+                  selectedItemUrl: item?.url || '',
+                  selectedItemTitle: item?.title || '',
+                  activeTab: sourceId,
+                });
+              }
+
               setQuery('');
               inputElement.value = '';
               showModal.value = false;
