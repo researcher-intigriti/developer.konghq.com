@@ -85,6 +85,16 @@
       feedbackId.value ||= data.feedbackId
       isRateLimited.value = false
       rateLimitMessage.value = ''
+
+      if (typeof pendo !== 'undefined') {
+        pendo.track('doc_feedback_vote_submitted', {
+          vote: val ? 'yes' : 'no',
+          pageUrl: window.location.href,
+          feedbackId: data.feedbackId || feedbackId.value,
+          pageTitle: document.title,
+          contentType: document.querySelector('meta[name="algolia:content_type"]')?.getAttribute('content') || ''
+        });
+      }
     } catch (err) {
       console.error('Feedback error:', err)
     } finally {
@@ -97,16 +107,29 @@
 
     isSubmitting.value = true;
 
+    const messageText = message.value;
+
     fetch('/feedback/update', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         pageUrl: window.location.href,
         feedbackId: feedbackId.value,
-        message: message.value
+        message: messageText
       })
     })
-      .then((res) => res.json())
+      .then((res) => {
+        if (typeof pendo !== 'undefined') {
+          pendo.track('doc_feedback_message_submitted', {
+            feedbackId: feedbackId.value,
+            pageUrl: window.location.href,
+            messageLength: messageText.length,
+            pageTitle: document.title,
+            contentType: document.querySelector('meta[name="algolia:content_type"]')?.getAttribute('content') || ''
+          });
+        }
+        return res.json();
+      })
       .catch((err) => console.error('Feedback error:', err))
       .finally(() => { isSubmitting.value = false; });
     resetForm();

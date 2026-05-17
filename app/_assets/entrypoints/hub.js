@@ -99,6 +99,24 @@ class Hub {
     this.updateURL();
     this.scrollCardsIntoView();
     this.filterPlugins();
+
+    clearTimeout(this._pendoTrackTimer);
+    this._pendoTrackTimer = setTimeout(() => {
+      if (typeof pendo !== 'undefined') {
+        const visibleCount = document.querySelectorAll('[data-card="plugin"]:not(.hidden)').length;
+        pendo.track('plugin_hub_filtered', {
+          searchQuery: (this.textInput.value || '').substring(0, 200),
+          deploymentTopologyValues: this.deploymentValues.join(','),
+          tierValues: this.tierValues.join(','),
+          categoryValues: this.categoryValues.join(','),
+          supportValues: this.supportValues.join(','),
+          trustedContentValues: this.trustedContentValues.join(','),
+          phaseValues: this.phaseValues.join(','),
+          policyTargetValues: this.policyTargetValues.join(','),
+          visiblePluginCount: visibleCount
+        });
+      }
+    }, 500);
   }
 
   scrollCardsIntoView() {

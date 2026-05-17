@@ -69,7 +69,7 @@
                             <svg class="filter-results-field__image" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M10 18V16H14V18H10ZM6 13V11H18V13H6ZM3 8V6H21V8H3Z" fill="rgb(var(--color-text-terciary))"/>
                             </svg>
-                            <input type="search" class="filter-results-field__input" placeholder="Filter results" :value="currentRefinement" @input="refine($event.currentTarget.value)">
+                            <input type="search" class="filter-results-field__input" placeholder="Filter results" :value="currentRefinement" @input="onSearchInput($event.currentTarget.value, refine)">
                         </div>
                     </template>
                 </ais-search-box>
@@ -177,6 +177,20 @@ export default {
         getProductName(slug) {
             const product = this.filters.products.find((p) => p.value === slug);
             return product.label;
+        },
+        onSearchInput(value, refine) {
+            refine(value);
+            clearTimeout(this._searchTrackTimer);
+            this._searchTrackTimer = setTimeout(() => {
+                if (value && typeof pendo !== 'undefined') {
+                    const contentTypeEl = document.getElementById('search-index-app');
+                    pendo.track('search_index_query_executed', {
+                        query: value.substring(0, 200),
+                        contentType: contentTypeEl?.dataset?.contentType || '',
+                        page: window.location.href
+                    });
+                }
+            }, 800);
         },
         toggleFilters() {
             this.areFiltersOpen = !this.areFiltersOpen;

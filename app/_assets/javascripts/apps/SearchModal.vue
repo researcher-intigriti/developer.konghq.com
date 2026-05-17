@@ -246,6 +246,20 @@ export default {
           } else {
             state.value = params.state;
           }
+
+          if (params.state.query && params.state.collections && params.state.collections.length > 0) {
+            const totalResults = params.state.collections.reduce((sum, c) => sum + (c.items?.length || 0), 0);
+            if (typeof pendo !== 'undefined') {
+              pendo.track('search_modal_query_executed', {
+                query: params.state.query.substring(0, 200),
+                activeTags: JSON.stringify((params.state.context?.tagsPlugin?.tags || []).map(t => t.value)),
+                activeTab: 'all',
+                resultsCount: totalResults,
+                hitsPerPage: hitsPerPage,
+                indexName: indexName
+              });
+            }
+          }
         },
         getSources({ query, state }) {
           function formatGroupedFilters(grouped) {
@@ -293,7 +307,16 @@ export default {
                 ],
               });
             },
-            onSelect({ setQuery }) {
+            onSelect({ item, setQuery }) {
+              if (typeof pendo !== 'undefined') {
+                pendo.track('search_modal_result_selected', {
+                  query: state.value.query?.substring(0, 200) || '',
+                  selectedItemUrl: item?.url || '',
+                  selectedItemTitle: item?.title?.substring(0, 200) || '',
+                  sourceId: sourceId,
+                  activeTags: JSON.stringify((state.value.context?.tagsPlugin?.tags || []).map(t => t.value))
+                });
+              }
               setQuery('');
               inputElement.value = '';
               showModal.value = false;
