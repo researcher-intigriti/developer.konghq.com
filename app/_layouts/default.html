@@ -58,6 +58,15 @@
         !function(){var i="analytics",analytics=window[i]=window[i]||[];if(!analytics.initialize)if(analytics.invoked)window.console&&console.error&&console.error("Segment snippet included twice.");else{analytics.invoked=!0;analytics.methods=["trackSubmit","trackClick","trackLink","trackForm","pageview","identify","reset","group","track","ready","alias","debug","page","screen","once","off","on","addSourceMiddleware","addIntegrationMiddleware","setAnonymousId","addDestinationMiddleware","register"];analytics.factory=function(e){return function(){if(window[i].initialized)return window[i][e].apply(window[i],arguments);var n=Array.prototype.slice.call(arguments);if(["track","screen","alias","group","page","identify"].indexOf(e)>-1){var c=document.querySelector("link[rel='canonical']");n.push({__t:"bpc",c:c&&c.getAttribute("href")||void 0,p:location.pathname,u:location.href,s:location.search,t:document.title,r:document.referrer})}n.unshift(e);analytics.push(n);return analytics}};for(var n=0;n<analytics.methods.length;n++){var key=analytics.methods[n];analytics[key]=analytics.factory(key)}analytics.load=function(key,n){var t=document.createElement("script");t.type="text/javascript";t.async=!0;t.setAttribute("data-global-segment-analytics-key",i);t.src="https://cdn.segment.com/analytics.js/v1/" + key + "/analytics.min.js";var r=document.getElementsByTagName("script")[0];r.parentNode.insertBefore(t,r);analytics._loadOptions=n};analytics._writeKey="SMHOU8AoTR3Ekuuu4A9MkIOv6fmGfbkq";;analytics.SNIPPET_VERSION="5.2.0";
         analytics.load("SMHOU8AoTR3Ekuuu4A9MkIOv6fmGfbkq");
         analytics.page({{category}}, '{{page.title | liquify}}');
+        // Pendo Track Event: segment_page_tracked
+        if (typeof pendo !== 'undefined') {
+          pendo.track("segment_page_tracked", {
+            category: {{category}},
+            pageTitle: '{{page.title | liquify}}',
+            pageUrl: window.location.href,
+            referrer: document.referrer
+          });
+        }
         }}();
       }
     </script>
@@ -89,6 +98,35 @@
       data-project-logo="https://developer.konghq.com/assets/logos/kong-ask-ai-icon.svg"
       data-modal-example-questions="Can I set up Kong as an MCP server?,How do I publish an API to Dev Portal?,Set up rate limiting in API Gateway,Which AI providers are supported?"
     ></script>
+    <script>
+      // Pendo Track Event: ai_chat_question_asked
+      document.addEventListener('DOMContentLoaded', function() {
+        var kapaObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            mutation.addedNodes.forEach(function(node) {
+              if (node.nodeType === 1) {
+                var submitBtns = node.querySelectorAll ? node.querySelectorAll('button[type="submit"], form') : [];
+                submitBtns.forEach(function(el) {
+                  if (el.tagName === 'FORM') {
+                    el.addEventListener('submit', function() {
+                      var input = el.querySelector('input, textarea');
+                      if (input && input.value && typeof pendo !== 'undefined') {
+                        pendo.track("ai_chat_question_asked", {
+                          question: input.value.substring(0, 200),
+                          questionLength: input.value.length,
+                          sourcePagePath: window.location.pathname
+                        });
+                      }
+                    });
+                  }
+                });
+              }
+            });
+          });
+        });
+        kapaObserver.observe(document.body, { childList: true, subtree: true });
+      });
+    </script>
     {% endif %}
 
     {% include structured_data.html %}
@@ -158,6 +196,69 @@
     window.she.config = {
       languages: {{site.codeblocks.languages | jsonify}}
     };
+  </script>
+
+  <script>
+    // Pendo Track Event: theme_mode_changed
+    document.addEventListener('DOMContentLoaded', function() {
+      document.addEventListener('click', function(e) {
+        var themeToggle = e.target.closest('[data-theme-toggle], .theme-toggle, .dark-mode-toggle');
+        if (themeToggle && typeof pendo !== 'undefined') {
+          var previousTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+          setTimeout(function() {
+            var newTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            if (newTheme !== previousTheme) {
+              pendo.track("theme_mode_changed", {
+                newTheme: newTheme,
+                previousTheme: previousTheme,
+                sourcePageUrl: window.location.href
+              });
+            }
+          }, 100);
+        }
+      });
+
+      // Pendo Track Event: documentation_search_executed
+      var searchInput = document.querySelector('.ais-SearchBox-input, input[type="search"], #search-input');
+      if (searchInput) {
+        var searchTimeout;
+        searchInput.addEventListener('input', function() {
+          clearTimeout(searchTimeout);
+          var query = searchInput.value;
+          searchTimeout = setTimeout(function() {
+            if (query.length >= 3 && typeof pendo !== 'undefined') {
+              var resultsContainer = document.querySelector('.ais-Hits, .search-results, #search-results');
+              var resultsCount = resultsContainer ? resultsContainer.querySelectorAll('.ais-Hits-item, .search-result').length : 0;
+              pendo.track("documentation_search_executed", {
+                query: query.substring(0, 200),
+                resultsCount: resultsCount,
+                searchSource: "algolia",
+                pageNumber: 1
+              });
+            }
+          }, 1000);
+        });
+      }
+
+      // Pendo Track Event: search_filter_applied
+      document.addEventListener('click', function(e) {
+        var filterEl = e.target.closest('.ais-RefinementList-item, .ais-Menu-item, [data-filter], .search-filter');
+        if (filterEl && typeof pendo !== 'undefined') {
+          var searchInput = document.querySelector('.ais-SearchBox-input, input[type="search"], #search-input');
+          var filterLabel = filterEl.querySelector('.ais-RefinementList-labelText, .ais-Menu-label');
+          setTimeout(function() {
+            var resultsContainer = document.querySelector('.ais-Hits, .search-results, #search-results');
+            var resultsCount = resultsContainer ? resultsContainer.querySelectorAll('.ais-Hits-item, .search-result').length : 0;
+            pendo.track("search_filter_applied", {
+              filterType: filterEl.dataset.filter || 'refinement',
+              filterValue: filterLabel ? filterLabel.textContent.trim().substring(0, 100) : '',
+              query: searchInput ? searchInput.value.substring(0, 200) : '',
+              resultsCount: resultsCount
+            });
+          }, 500);
+        }
+      });
+    });
   </script>
 </body>
 </html>
