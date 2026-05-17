@@ -85,6 +85,15 @@
       feedbackId.value ||= data.feedbackId
       isRateLimited.value = false
       rateLimitMessage.value = ''
+
+      if (typeof pendo !== 'undefined') {
+        pendo.track('doc_feedback_submitted', {
+          pageUrl: window.location.href,
+          vote: val ? 'yes' : 'no',
+          feedbackId: feedbackId.value || '',
+          pageTitle: document.title,
+        });
+      }
     } catch (err) {
       console.error('Feedback error:', err)
     } finally {
@@ -96,6 +105,15 @@
     if (isSubmitting.value) { return };
 
     isSubmitting.value = true;
+
+    if (typeof pendo !== 'undefined') {
+      pendo.track('doc_feedback_message_submitted', {
+        pageUrl: window.location.href,
+        feedbackId: feedbackId.value || '',
+        messageLength: message.value.length,
+        pageTitle: document.title,
+      });
+    }
 
     fetch('/feedback/update', {
       method: 'PUT',

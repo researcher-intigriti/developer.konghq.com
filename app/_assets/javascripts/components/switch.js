@@ -148,7 +148,17 @@ export default class ToggleSwitchManager {
   addEventListeners() {
     document.addEventListener("switch-state-change", (event) => {
       const { selectedValue } = event.detail;
+      const previousTopology = localStorage.getItem(this.deploymentToplogyKey) || '';
       localStorage.setItem(this.deploymentToplogyKey, selectedValue);
+
+      if (typeof pendo !== 'undefined' && previousTopology && previousTopology !== selectedValue) {
+        pendo.track('deployment_topology_switched', {
+          selectedTopology: selectedValue,
+          previousTopology: previousTopology,
+          pageUrl: window.location.href,
+          pageTitle: document.title,
+        });
+      }
 
       if (this.type === "page") {
         this.switchPageTopology(selectedValue);
