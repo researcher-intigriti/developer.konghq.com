@@ -85,6 +85,15 @@
       feedbackId.value ||= data.feedbackId
       isRateLimited.value = false
       rateLimitMessage.value = ''
+
+      if (typeof pendo !== 'undefined') {
+        pendo.track('feedback_vote_submitted', {
+          vote: val ? 'yes' : 'no',
+          pageUrl: window.location.href,
+          feedbackId: feedbackId.value || '',
+          pageTitle: document.title,
+        });
+      }
     } catch (err) {
       console.error('Feedback error:', err)
     } finally {
@@ -106,7 +115,17 @@
         message: message.value
       })
     })
-      .then((res) => res.json())
+      .then((res) => {
+        if (typeof pendo !== 'undefined') {
+          pendo.track('feedback_message_submitted', {
+            pageUrl: window.location.href,
+            feedbackId: feedbackId.value || '',
+            messageLength: message.value.length,
+            pageTitle: document.title,
+          });
+        }
+        return res.json();
+      })
       .catch((err) => console.error('Feedback error:', err))
       .finally(() => { isSubmitting.value = false; });
     resetForm();

@@ -1,5 +1,5 @@
 <template>
-  <ais-instant-search :search-client="searchClient" :index-name="indexName" :routing="routing" :future="{ preserveSharedStateOnUnmount: true }">
+  <ais-instant-search :search-client="searchClient" :index-name="indexName" :routing="routing" :future="{ preserveSharedStateOnUnmount: true }" :middlewares="middlewares">
     <ais-configure :hits-per-page.camel="12" :filters="contentTypeFilters" />
 
     <div class="grid grid-cols-1 md:grid-cols-4 gap-16">
@@ -150,6 +150,27 @@ import 'instantsearch.css/themes/reset.css';
 const filters = window.searchFilters;
 const indexName = import.meta.env.VITE_ALGOLIA_INDEX_NAME;
 
+function pendoTrackingMiddleware() {
+  return {
+    onStateChange({ uiState }) {
+      if (typeof pendo === 'undefined') return;
+      const state = uiState[indexName] || {};
+      if (!state.query && !state.refinementList) return;
+      pendo.track('advanced_search_executed', {
+        query: state.query || '',
+        selectedContentType: state.menu?.content_type || '',
+        productFilters: JSON.stringify(state.refinementList?.products || []),
+        toolFilters: JSON.stringify(state.refinementList?.tools || []),
+        tagFilters: JSON.stringify(state.refinementList?.tags || []),
+        worksOnFilters: JSON.stringify(state.refinementList?.works_on || []),
+        page: state.page || 1,
+      });
+    },
+    subscribe() {},
+    unsubscribe() {},
+  };
+}
+
 export default {
   components: {
     AisInstantSearch,
@@ -177,7 +198,8 @@ export default {
       routing: routingConfig(indexName),
       filters,
       selectedContentType: null,
-      areFiltersOpen: false
+      areFiltersOpen: false,
+      middlewares: [pendoTrackingMiddleware]
     };
   },
   setup() {
