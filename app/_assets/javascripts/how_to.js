@@ -16,6 +16,14 @@ class HowTo {
   }
 
   onChange(event) {
+    if (typeof pendo !== 'undefined') {
+      pendo.track('deployment_topology_switched', {
+        selectedTopology: event.detail.selectedValue,
+        pageUrl: window.location.href,
+        pageTitle: document.title,
+        howToGuide: document.querySelector('.how-to')?.dataset?.guide || ''
+      });
+    }
     this.toggleTopology(event.detail.selectedValue);
   }
 
